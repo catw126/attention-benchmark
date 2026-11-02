@@ -7,6 +7,23 @@ def softmax(x):
     e = np.exp(x)
     return e / e.sum(axis = -1, keepdims = True)
 
+def attention_loop(Q, K, V): #Q: queries (array of query vectors), K: keys, V: values
+    n, d = Q.shape #stores the input dimensions
+    out = np.zeros_like(V) #creates properly dimensioned output vector with all 0s
+    for i in range(n): #per every token
+        scores = np.array([Q[i] @ K[j] for j in range(n)] / np.sqrt(d)) #dot product each token by every token including itself, then divide by sqrtd to prevent values from getting too large
+        weights = softmax(scores)
+        out[i] = sum(weights[j] * V[j] for j in range(n)) #weighted average of value vectors, higher weights means more value gets copied in
+    return out
+        
+
 if __name__ == "__main__":
     print(softmax(np.array([1.0, 2.0, 3.0])))
     print(softmax(np.array([2.0, 4.0, 6.0])))
+    rng = np.random.default_rng(0)
+    Q = rng.standard_normal((4,3))
+    K = rng.standard_normal((4,3))
+    V = rng.standard_normal((4,3))
+    out = attention_loop(Q, K, V)
+    print("output shape:", out.shape)
+    print("output:\n", out)
