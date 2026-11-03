@@ -24,6 +24,17 @@ def attention(Q, K, V): #vectorized attention, entire matrix at once, not row by
     weights = softmax(scores) #same
     return np.einsum('ij, jd->id', weights, V) #shape (n, d)
 
+def windowed_attention(Q, K, V, w): #limits tokens to a neighborhood of w positions on either side, rather than having each token look at all others
+    n, d = Q.shape
+    scores = np.einsum('id,jd->ij', Q, K)/ np.sqrt(d)
+    i = np.arange(n)[:, None] #make column
+    j = np.arange(n)[None, :] #make row
+    scores = np.where(np.abs(i-j) <= w, scores, -np.inf) #keeps where distance is <= w, and replaces with -inf otherwise since exp(-inf) ~ 0
+    weights = softmax(scores)
+    return np.einsum('ij,jd->id', weights, V) #weighted average based on softmax weights
+
+
+
 if __name__ == "__main__":
     print(softmax(np.array([1.0, 2.0, 3.0])))
     print(softmax(np.array([2.0, 4.0, 6.0])))

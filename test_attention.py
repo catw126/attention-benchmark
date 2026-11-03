@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from attention import softmax, attention_loop, attention
+from attention import softmax, attention_loop, attention, windowed_attention
 
 def random_qkv(n, d, seed): #fixed seed, so every run uses same numbers
     rng = np.random.default_rng(seed)
@@ -37,3 +37,11 @@ def test_scaling_desaturation(): #test how dividing by sqrt(d) smooths out the a
 def test_vectorized_matches(): #does loop and vectorized match
     Q, K, V = random_qkv(n=6, d=4, seed=4)
     assert np.allclose(attention(Q, K, V), attention_loop(Q, K, V))
+
+def test_window_match_attention(): #if we expand window to encompass everything
+    Q, K, V = random_qkv(n=6, d=4, seed=5)
+    assert np.allclose(windowed_attention(Q, K, V, w = 6), attention(Q, K, V))
+
+def test_zero_window(): #tests if still returns values if given 0, since tokens just see themselves
+    Q, K, V = random_qkv(n=6, d=4, seed=6)
+    assert np.allclose(windowed_attention(Q, K, V, w=0), V)
