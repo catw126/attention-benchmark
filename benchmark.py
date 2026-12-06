@@ -2,7 +2,7 @@ import time
 import tracemalloc
 import csv
 import numpy as np
-from attention import attention, windowed_attention
+from attention import attention, windowed_attention_fast
 
 WINDOW = 64
 LENGTHS = [128, 256, 512, 1024, 2048, 4096]
@@ -37,7 +37,7 @@ if __name__ == "__main__":
         Q, K, V = make_inputs(n, D)
         for name, fn, args in [
             ("full", attention, (Q, K, V)),
-            ("windowed", windowed_attention, (Q, K, V, WINDOW)),
+            ("windowed", windowed_attention_fast, (Q, K, V, WINDOW)),
         ]:
             t = median_time(fn, *args)
             m = peak_memory(fn, *args)

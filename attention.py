@@ -33,6 +33,17 @@ def windowed_attention(Q, K, V, w): #limits tokens to a neighborhood of w positi
     weights = softmax(scores)
     return np.einsum('ij,jd->id', weights, V) #weighted average based on softmax weights
 
+def windowed_attention_fast(Q, K, V, w): #windowed but without going thru the entire matrix first
+    n, d, = Q.shape
+    out = np.zeros_like(V)
+    for i in range(n):
+        lo = max(0, i - w) #restrict range
+        hi = min(n, i + w + 1)
+        scores = K[lo:hi] @ Q[i] / np.sqrt(d)
+        weights = softmax(scores)
+        out[i] = weights @ V[lo:hi]
+    return out
+
 
 
 if __name__ == "__main__":

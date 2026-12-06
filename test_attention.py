@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from attention import softmax, attention_loop, attention, windowed_attention
+from attention import softmax, attention_loop, attention, windowed_attention, windowed_attention_fast
 
 def random_qkv(n, d, seed): #fixed seed, so every run uses same numbers
     rng = np.random.default_rng(seed)
@@ -45,3 +45,9 @@ def test_window_match_attention(): #if we expand window to encompass everything
 def test_zero_window(): #tests if still returns values if given 0, since tokens just see themselves
     Q, K, V = random_qkv(n=6, d=4, seed=6)
     assert np.allclose(windowed_attention(Q, K, V, w=0), V)
+
+def test_fast_windowed_matches_masked():
+    Q, K, V = random_qkv(n=10, d=4, seed=7)
+    for w in [0, 1, 3]:
+        assert np.allclose(windowed_attention_fast(Q, K, V, w),
+                           windowed_attention(Q, K, V, w))
