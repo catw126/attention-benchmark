@@ -46,6 +46,6 @@ for method, entry in data.items():
         ax.legend()
         ax.grid(True, which="both", alpha = 0.3)
 
-    plt.tight_layout()
-    plt.savefig("scaling.png", dpi = 150)
-    print("saved scaling.png")
+plt.tight_layout()
+plt.savefig("scaling.png", dpi = 150)
+print("saved scaling.png")
